@@ -8,6 +8,18 @@ function that calls into `ifc_metadata_core` and `viewport`.
 
 from __future__ import annotations
 
+import os
+import sys
+
+# Make `ifc_metadata_core` importable when it ships next to this add-on
+# (e.g. extracted from the bundled zip into Blender's addons/ directory,
+# or sitting next to it in the source tree). If it's already importable
+# via a pip install in Blender's Python, this is a no-op.
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_PARENT = os.path.dirname(_HERE)
+if os.path.isdir(os.path.join(_PARENT, "ifc_metadata_core")) and _PARENT not in sys.path:
+    sys.path.insert(0, _PARENT)
+
 bl_info = {
     "name": "Bonsai MCP Bridge",
     "author": "IFC Metadata MCP contributors",

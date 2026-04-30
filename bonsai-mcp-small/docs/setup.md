@@ -25,12 +25,16 @@ occasionally shift between minor releases.
 
 ## 2. Install the bridge add-on
 
-The bridge add-on lives in this repo at `bonsai_mcp_bridge/`. Blender's
-add-on installer expects either a single `.py` file or a zipped folder.
+The bridge add-on lives in this repo at `bonsai_mcp_bridge/`, and depends
+on `ifc_metadata_core/` (the pure-Python core). The shipped zip bundles
+both as siblings so Blender's `addons/` directory ends up with both on
+`sys.path`.
+
+Use the prebuilt `bonsai_mcp_bridge.zip` at the repo root, or rebuild it:
 
 ```bash
 cd /path/to/this/repo
-zip -r bonsai_mcp_bridge.zip bonsai_mcp_bridge -x "*/__pycache__/*"
+./scripts/build_addon_zip.sh
 ```
 
 In Blender:
@@ -41,15 +45,16 @@ In Blender:
 Open the 3D viewport sidebar (`N` key) > Bonsai MCP > Start Bonsai MCP
 Bridge. The bridge will listen on `127.0.0.1:9876` by default.
 
-The bridge add-on imports `ifc_metadata_core` from the same source tree.
-For Blender to find it, either:
+If you'd rather not bundle, two alternatives:
 
-- Install this repo's `ifc_metadata_core` package into Blender's Python
-  environment (`<blender>/python/bin/python -m pip install -e <repo>`), or
-- Add the repo path to `sys.path` from a Blender startup script, or
-- Bundle `ifc_metadata_core` into the zip alongside `bonsai_mcp_bridge`.
+- Pip-install the core into Blender's Python:
+  `<blender>/python/bin/python -m pip install -e <repo>`.
+- Add the repo path to `sys.path` from a Blender startup script.
 
-The first option is the most reliable.
+The bridge's `__init__.py` also performs a defensive `sys.path` bootstrap:
+if `ifc_metadata_core/` sits next to `bonsai_mcp_bridge/` on disk, it
+adds the parent directory to `sys.path`. That covers the bundled-zip
+layout and dev setups where the add-on is symlinked from the source tree.
 
 ## 3. Install the MCP server
 
@@ -116,6 +121,12 @@ Restart Claude Desktop.
   Bonsai before the first tool call.
 - **Connection refused on port 9876**: the bridge isn't running. Start it
   from the Bonsai MCP sidebar.
+- **`ModuleNotFoundError: No module named 'ifc_metadata_core'`**: the
+  bridge is installed but the core package isn't visible to Blender's
+  Python. Either reinstall using the bundled `bonsai_mcp_bridge.zip` from
+  this repo (built via `scripts/build_addon_zip.sh`), pip-install the
+  core into Blender's Python, or copy `ifc_metadata_core/` next to
+  `bonsai_mcp_bridge/` in Blender's addons directory.
 - **Properties seem to apply but disappear on save**: check that the
   writer is going through `ifcopenshell.api`. Direct entity mutation
   bypasses Bonsai's change tracking and gets discarded. Run `pytest
