@@ -1,0 +1,3 @@
+bonsai_mcp_bridge
+ifc_mcp_server
+ifc_metadata_core

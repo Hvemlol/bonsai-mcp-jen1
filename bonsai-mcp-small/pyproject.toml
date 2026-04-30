@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ifc-metadata-mcp"
+version = "0.1.0"
+description = "MCP server for editing IFC metadata through Bonsai (Blender add-on)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "IFC Metadata MCP contributors" }]
+
+# ifcopenshell is pinned. Bonsai 0.8.x ships with ifcopenshell 0.8.x;
+# pairing documented in docs/setup.md. Bump both together.
+dependencies = [
+    "ifcopenshell==0.8.1",
+    "fastmcp>=0.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4",
+    "pytest-cov>=4.1",
+]
+
+[project.scripts]
+ifc-mcp-server = "ifc_mcp_server.server:main"
+
+[tool.setuptools.packages.find]
+include = ["ifc_metadata_core*", "ifc_mcp_server*", "bonsai_mcp_bridge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
